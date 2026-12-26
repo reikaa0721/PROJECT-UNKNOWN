@@ -1,4 +1,5 @@
 # NAMI FM · 风景电台
+[下载 iOS 1.1](https://github.com/reikaa0721/PROJECT-UNKNOWN/releases/tag/v1.1.0) · [原生实测报告](docs/iOS-1.1.md)
 
 ![晴海列车，桌面实拍](docs/desktop.jpg)
 
