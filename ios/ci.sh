@@ -82,7 +82,7 @@ if [[ "$1" == first ]];then id=$(head -1 build/ids);else id=$(tail -1 build/ids)
   xcrun simctl io "$id" screenshot "build/report/played-$id.png"
   xcrun simctl terminate "$id" "$bid"
   collect
-  if [[ "$1" == first ]]; then
+  if [[ "$1" == second ]]; then
   "${xc[@]}" -destination "id=$id" -parallel-testing-enabled NO test-without-building | tee "build/report/test-$id.log"
   fi
   xcrun simctl shutdown "$id"

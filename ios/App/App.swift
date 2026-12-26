@@ -50,6 +50,19 @@ final class RadioController: UIViewController, WKNavigationDelegate {
         browser.scrollView.bounces = false
         browser.isOpaque = false
         browser.backgroundColor = UIColor(red: 0.03, green: 0.32, blue: 0.68, alpha: 1)
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("--ui-test") {
+            // XCUITest drives physical coordinates. Keep its snapshots local
+            // to UIKit; enumerating the remote WebContent tree can time out.
+            let container = UIView(frame: UIScreen.main.bounds)
+            browser.frame = container.bounds
+            browser.autoresizingMask = [.flexibleWidth,.flexibleHeight]
+            browser.accessibilityElementsHidden = true
+            container.addSubview(browser)
+            view = container
+            return
+        }
+        #endif
         view = browser
     }
 
@@ -122,8 +135,9 @@ final class RadioController: UIViewController, WKNavigationDelegate {
             status.font = .systemFont(ofSize:10)
             status.textColor = .white
             status.isAccessibilityElement = true
-            webView.addSubview(status)
-            Timer.scheduledTimer(withTimeInterval:1,repeats:true) { [weak webView] timer in
+            view.addSubview(status)
+            view.accessibilityElements = [status]
+            _ = Timer.scheduledTimer(withTimeInterval:1,repeats:true) { [weak webView] timer in
                 guard let webView else {timer.invalidate();return}
                 webView.evaluateJavaScript("document.querySelector('#stations button') ? (document.querySelector('main').classList.contains('playing') ? 'RadioPlaying':'RadioReady') : ''") { value,_ in
                     status.text = value as? String
