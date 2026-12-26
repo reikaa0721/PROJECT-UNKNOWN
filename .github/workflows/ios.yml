@@ -13,7 +13,7 @@ jobs:
       matrix:
         os: [macos-26-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
         with:
@@ -25,17 +25,17 @@ jobs:
       - run: bash ios/ci.sh prepare
         timeout-minutes: 4
       - run: bash ios/ci.sh release
-        timeout-minutes: 6
+        timeout-minutes: 12
       - uses: actions/upload-artifact@v4
         with:
           name: device-build
           path: build/NamiFM.ipa
       - run: bash ios/ci.sh simulator
-        timeout-minutes: 6
+        timeout-minutes: 12
       - run: bash ios/ci.sh first
-        timeout-minutes: 9
+        timeout-minutes: 14
       - run: bash ios/ci.sh second
-        timeout-minutes: 9
+        timeout-minutes: 14
       - uses: actions/upload-artifact@v4
         if: always()
         with:

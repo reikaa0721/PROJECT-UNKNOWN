@@ -11,14 +11,18 @@ prepare)
 xcodebuild -version
 uname -m
 xcrun simctl list devices available
-if ! command -v xcodegen; then HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen; fi
+curl -fLsS --retry 3 https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip -o build/xcodegen.zip
+echo '85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  build/xcodegen.zip' | shasum -a 256 -c -
+unzip -qo build/xcodegen.zip -d build/generator
+gen=$(find "$PWD/build/generator" -type f -name xcodegen | head -1)
+chmod +x "$gen"
 mkdir -p ios/Web; cp -R dist/. ios/Web/
 icons=ios/App/Assets.xcassets/AppIcon.appiconset
 mkdir -p "$icons"
 cp ios/icon.png "$icons/icon.png"
 echo '{"info":{"author":"xcode","version":1}}' >ios/App/Assets.xcassets/Contents.json
 echo '{"images":[{"filename":"icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' >"$icons/Contents.json"
-(cd ios && xcodegen generate)
+(cd ios && "$gen" generate)
 
 ;;
 release)

@@ -15,7 +15,7 @@ NAMI FM 支持 iOS 16.0 及以上版本。Release 用 Xcode 的 iphoneos SDK 构
 
 ## 在 Mac 复现
 
-安装完整 Xcode 和 iOS Simulator 运行时、Homebrew、Node.js 22。运行以下命令。
+安装完整 Xcode 和 iOS Simulator 运行时、Node.js 22。运行以下命令。
 
 ```sh
 npm ci
