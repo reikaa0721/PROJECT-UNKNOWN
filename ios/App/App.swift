@@ -37,7 +37,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 final class RadioController: UIViewController, WKNavigationDelegate {
     private var browser: WKWebView!
-    private let root = Bundle.main.resourceURL!.appendingPathComponent("Web", isDirectory: true)
+    private let root = (Bundle.main.resourceURL ?? Bundle.main.bundleURL).appendingPathComponent("Web", isDirectory: true)
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
     override func loadView() {
@@ -58,7 +58,22 @@ final class RadioController: UIViewController, WKNavigationDelegate {
         openRadio()
     }
 
+    private var terminations = 0
     private func openRadio() {
+        let missing = ["index.html","app.js","style.css"].filter {
+            !FileManager.default.isReadableFile(atPath:root.appendingPathComponent($0).path)
+        }
+        if !missing.isEmpty {
+            let message = UILabel()
+            message.text = "应用资源不完整，请重新安装完整的 IPA。"
+            message.textColor = .white
+            message.textAlignment = .center
+            message.numberOfLines = 0
+            message.frame = browser.bounds
+            message.autoresizingMask = [.flexibleWidth,.flexibleHeight]
+            browser.addSubview(message)
+            return
+        }
         browser.loadFileURL(root.appendingPathComponent("index.html"), allowingReadAccessTo: root)
     }
 
@@ -73,7 +88,9 @@ final class RadioController: UIViewController, WKNavigationDelegate {
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        openRadio()
+        terminations += 1
+        if terminations < 3 { openRadio() }
+        else { retry(NSError(domain:"NamiFM",code:1)) }
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,

@@ -24,6 +24,11 @@ func runSmokeTest(_ browser: WKWebView) {
             const played = elapsed();
             document.querySelector("#next").click();
             await until(() => title()?.includes("风之丘"), "next station");
+            await until(() => /[1-9]/.test(elapsed()), "second clock");
+            const slider = document.querySelector("#seek");
+            slider.value = "20";
+            for (const kind of ["input","change"]) slider.dispatchEvent(new Event(kind,{bubbles:true}));
+            await until(() => /0:2/.test(elapsed()), "seek");
             const audio = new Audio("music/1.mp3");
             audio.muted = true;
             await audio.play();

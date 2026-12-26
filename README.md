@@ -4,7 +4,7 @@
 
 一部可以弹奏的旅行电台。按下播放，从海边的小站出发，骑到傍晚的山丘。雨落下来时，钻进路边的咖啡馆。最后一站，在湖边过夜。
 
-[下载与安装 iOS 版](ios/README.md) · [原声制作](composer/README.md) · [构建记录](https://github.com/reikaa0721/PROJECT-UNKNOWN/actions/workflows/ios.yml?query=branch%3Anami-fm) · [手机截图](docs/phone.jpg)
+[下载与安装 iOS 版](ios/README.md) · [原声制作](composer/README.md) · [构建记录](https://github.com/reikaa0721/PROJECT-UNKNOWN/actions/workflows/ios.yml?query=branch%3Amain) · [手机截图](docs/phone.jpg)
 
 ## 听一遍，再演奏一遍
 
@@ -47,7 +47,7 @@ npm run dev
 | src/style.css | 海蓝、暖黄与玻璃材质变量，横竖屏和安全区布局 |
 | composer/ | 原创合成器、乐谱和音频验证。更换曲目后在项目根目录运行 python3 scripts/peaks.py 重建波形 |
 | scripts/build.mjs | esbuild 将 TypeScript 打成单个经典脚本。HTTP 版按需请求 MP3，本地文件版用随包脚本读取同样的音频字节，避免 file: 跨域限制 |
-| ios/ | Swift 与 WKWebView、打包脚本、模拟器冒烟测试及 Linux 备用打包器 |
+| ios/ | Swift 与 WKWebView、打包脚本、模拟器冒烟测试及 Linux 测试脚本 |
 
 ## 测试
 
@@ -57,7 +57,7 @@ npx playwright install chromium
 npm test
 ```
 
-可设 `CHROMIUM_PATH` 使用系统 Chromium。五组 Playwright 测试覆盖四个电台、进度定位、混音、收藏、睡眠定时器的设置和取消、录制与删除、连续切台、键盘、触摸及 10 种视口。对已打包的 IPA 运行 `npx playwright install webkit` 后执行 `node docs/verify-package.mjs build/Nami-FM.ipa`，会临时解压应用并在桌面 WebKit 中验证四台离线播放。该检查只加载网页资源。iPhone 模拟器另见 [iOS 文档](ios/README.md)。
+可设 `CHROMIUM_PATH` 使用系统 Chromium。五组 Playwright 测试覆盖四个电台、进度定位、混音、收藏、睡眠定时器的设置和取消、录制与删除、连续切台、键盘、触摸及 10 种视口。对已打包的 IPA 运行 `npx playwright install webkit` 后执行 `node docs/verify-package.mjs build/NamiFM.ipa`，会临时解压应用并在桌面 WebKit 中验证四台离线播放。该检查只加载网页资源。iPhone 模拟器另见 [iOS 文档](ios/README.md)。
 
 截图和性能采样可通过在 5173 端口启动 dist 静态服务后执行 `node docs/capture.mjs` 复现。[采样结果](docs/performance.json) 记录了云端无头 Chromium 在 1440 × 900 下播放五秒时的绘制回调间隔。软件渲染和共享 CPU 会影响结果，不能据此估算手机帧率。
 

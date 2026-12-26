@@ -5,7 +5,7 @@ xcodebuild -version
 uname -m
 xcrun simctl list devices available
 if ! command -v xcodegen; then HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen; fi
-cp -R dist ios/Web
+mkdir -p ios/Web; cp -R dist/. ios/Web/
 icons=ios/App/Assets.xcassets/AppIcon.appiconset
 mkdir -p "$icons"
 cp ios/icon.png "$icons/icon.png"
@@ -14,7 +14,7 @@ echo '{"images":[{"filename":"icon.png","idiom":"universal","platform":"ios","si
 (cd ios && xcodegen generate)
 xc=(xcodebuild -project ios/NamiFM.xcodeproj -scheme NamiFM -derivedDataPath build/dd)
 "${xc[@]}" -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build >build/device.log || { tail -100 build/device.log; exit 1; }
-mkdir build/Payload
+mkdir -p build/Payload
 cp -R build/dd/Build/Products/Release-iphoneos/NamiFM.app build/Payload/
 app=build/Payload/NamiFM.app
 xcrun lipo "$app/NamiFM" -verify_arch arm64
@@ -23,6 +23,10 @@ grep -Eq 'platform +IOS$' build/report/device.txt
 otool -L "$app/NamiFM" | tee -a build/report/device.txt
 plutil -p "$app/Info.plist" | tee -a build/report/device.txt
 test -s "$app/Web/index.html"
+test ! -e "$app/embedded.mobileprovision"
+if codesign -d "$app" 2>/dev/null; then codesign --remove-signature "$app"; fi
+test "$(plutil -extract CFBundleSupportedPlatforms.0 raw "$app/Info.plist")" = iPhoneOS
+test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = io.github.reikaa0721.namifm
 (cd build && ditto -c -k --keepParent Payload NamiFM.ipa && unzip -tq NamiFM.ipa)
 xcrun simctl list devices available -j | python3 -c '
 import sys,json
@@ -48,10 +52,13 @@ for id in $(cat build/ids); do
   dir=$(xcrun simctl get_app_container "$id" "$bid" data)
   xcrun simctl io "$id" recordVideo --codec=h264 "build/report/$id.mp4" &
   pid=$!
+  start=$(date +%s)
   time xcrun simctl launch "$id" "$bid" --verify-radio
-  sleep 3
+  sleep 2
+  ps -A -o rss=,pcpu=,comm= | grep '/NamiFM.app/NamiFM' >"build/report/$id-usage.txt" || true
   xcrun simctl io "$id" screenshot "build/report/$id.png"
   for i in {1..45};do [[ -s "$dir/Documents/result.json" ]] && break; sleep 1;done
+  echo "Smoke test wall seconds: $(($(date +%s)-start))" >>"build/report/$id-usage.txt"
   cp "$dir/Documents/result.json" "build/report/$id.json"
   cat "build/report/$id.json"
   python3 -c 'import sys,json;assert json.load(open(sys.argv[1]))["ok"]' "build/report/$id.json"
