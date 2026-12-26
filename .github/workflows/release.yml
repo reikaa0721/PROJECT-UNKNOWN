@@ -8,7 +8,7 @@ on:
       runner:
         description: Successful standard macOS lane
         type: choice
-        options: [macos-26, macos-26-intel]
+        options: [macos-26, macos-26-intel, macos-15-intel]
       tag:
         description: Release tag
         default: v1.1.0

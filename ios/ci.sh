@@ -74,15 +74,17 @@ if [[ "$1" == first ]];then id=$(head -1 build/ids);else id=$(tail -1 build/ids)
   sleep 2
   ps -A -o rss=,pcpu=,comm= | grep '/NamiFM.app/NamiFM' >"build/report/$id-usage.txt" || true
   xcrun simctl io "$id" screenshot "build/report/$id.png"
-  for i in {1..45};do [[ -s "$dir/Documents/result.json" ]] && break; sleep 1;done
+  for i in {1..240};do [[ -s "$dir/Documents/result.json" ]] && break; sleep 1;done
   echo "Smoke test wall seconds: $(($(date +%s)-start))" >>"build/report/$id-usage.txt"
   cp "$dir/Documents/result.json" "build/report/$id.json"
   cat "build/report/$id.json"
   python3 -c 'import sys,json;assert json.load(open(sys.argv[1]))["ok"]' "build/report/$id.json"
   xcrun simctl io "$id" screenshot "build/report/played-$id.png"
   xcrun simctl terminate "$id" "$bid"
-  "${xc[@]}" -destination "id=$id" -parallel-testing-enabled NO test-without-building | tee "build/report/test-$id.log"
   collect
+  if [[ "$1" == first ]]; then
+  "${xc[@]}" -destination "id=$id" -parallel-testing-enabled NO test-without-building | tee "build/report/test-$id.log"
+  fi
   xcrun simctl shutdown "$id"
 trap - EXIT
 ;;

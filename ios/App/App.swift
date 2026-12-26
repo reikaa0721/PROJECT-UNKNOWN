@@ -115,6 +115,23 @@ final class RadioController: UIViewController, WKNavigationDelegate {
 
     #if targetEnvironment(simulator)
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if ProcessInfo.processInfo.arguments.contains("--ui-test") {
+            // Expose the actual DOM playback state to XCTest even when
+            // WebKit's accessibility tree has not finished populating.
+            let status = UILabel(frame:CGRect(x:4,y:55,width:116,height:20))
+            status.font = .systemFont(ofSize:10)
+            status.textColor = .white
+            status.isAccessibilityElement = true
+            webView.addSubview(status)
+            Timer.scheduledTimer(withTimeInterval:1,repeats:true) { [weak webView] timer in
+                guard let webView else {timer.invalidate();return}
+                webView.evaluateJavaScript("document.querySelector('#stations button') ? (document.querySelector('main').classList.contains('playing') ? 'RadioPlaying':'RadioReady') : ''") { value,_ in
+                    status.text = value as? String
+                    status.accessibilityIdentifier = status.text
+                }
+            }
+            return
+        }
         guard ProcessInfo.processInfo.arguments.contains("--verify-radio") else { return }
         runSmokeTest(webView)
     }

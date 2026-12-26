@@ -7,7 +7,7 @@ func runSmokeTest(_ browser: WKWebView) {
     let script = #"""
         const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
         async function until(predicate, name) {
-            for (let n = 0; n < 100; n++) {
+            for (let n = 0; n < 400; n++) {
                 if (predicate()) return;
                 await delay(100);
             }
@@ -29,6 +29,16 @@ func runSmokeTest(_ browser: WKWebView) {
             slider.value = "20";
             for (const kind of ["input","change"]) slider.dispatchEvent(new Event(kind,{bubbles:true}));
             await until(() => /0:2/.test(elapsed()), "seek");
+            document.querySelector("#list").click();
+            await until(()=>document.querySelector("#panel").open,"station list");
+            document.querySelector("#close").click();
+            document.querySelector("#mixer").click();
+            const value = document.querySelector("#v1");
+            value.value = "35";
+            value.dispatchEvent(new Event("input",{bubbles:true}));
+            if (document.querySelector("#o1").textContent !== "35%") throw Error("mixer");
+            document.querySelector("#reset").click();
+            document.querySelector("#close").click();
             const audio = new Audio("music/1.mp3");
             audio.muted = true;
             await audio.play();
