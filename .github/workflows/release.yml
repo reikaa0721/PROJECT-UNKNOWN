@@ -1,0 +1,55 @@
+name: Release validated iOS archive
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Native iPhone validation run ID
+        required: true
+      runner:
+        description: Successful standard macOS lane
+        type: choice
+        options: [macos-26, macos-26-intel]
+      tag:
+        description: Release tag
+        default: v1.1.0
+        required: true
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run }}
+          LANE: ${{ inputs.runner }}
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          api="repos/$GITHUB_REPOSITORY/actions/runs/$RUN"
+          gh api "$api" >run.json
+          jq -e '.head_branch=="main" and .event=="push" and .path==".github/workflows/ios.yml"' run.json
+          gh api "$api/jobs" | jq -e --arg lane "native ($LANE)" '.jobs[]|select(.name==$lane and .conclusion=="success")'
+          echo "sha=$(jq -r .head_sha run.json)" >>"$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-${{ inputs.runner }}
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+          path: out
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.check.outputs.sha }}
+          TAG: ${{ inputs.tag }}
+          RUN: ${{ inputs.run }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(ls out/report/*.json |wc -l)" -ge 2
+          for result in out/report/*.json; do jq -e '.ok==true' "$result"; done
+          unzip -tq out/NamiFM.ipa
+          (cd out && sha256sum NamiFM.ipa > SHA256SUMS)
+          gh release create "$TAG" --target "$SHA" --title "NAMI FM $TAG · iOS" --notes "iOS 16+ · ARM64 Release · 未签名，需 AltStore 或 Sideloadly 自签。已通过 iPhone 模拟器测试，未在实体设备安装。 [安装说明](https://github.com/$GITHUB_REPOSITORY/blob/main/ios/README.md) · [测试](https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN)" out/NamiFM.ipa out/SHA256SUMS out/report/*.{json,png,mp4}
